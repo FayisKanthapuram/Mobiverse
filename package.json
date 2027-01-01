@@ -8,6 +8,7 @@
     "start": "node src/main.js",
     "dev": "nodemon src/main.js",
     "lint": "eslint .",
+    "test": "node --test",
     "watch:css": "tailwindcss -i public/css/tailwind/input.css -o public/css/tailwind/style.css --watch"
   },
   "keywords": [],
