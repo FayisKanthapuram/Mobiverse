@@ -1,4 +1,6 @@
 // STATIC FILE 404 HANDLER (before global 404)
+import { getUserFacingErrorMessage } from "../utils/errorMessages.js";
+
 export function staticFile404(req, res, next) {
   // Handle missing static assets only
   if (req.method === "GET" && /^\/(uploads|images|css|js)\//.test(req.path)) {
@@ -29,7 +31,7 @@ export function errorHandler(err, req, res, next) {
       message:
         process.env.NODE_ENV === "production"
           ? "Something went wrong"
-          : err.message || "Internal server error",
+          : getUserFacingErrorMessage(err, "Internal server error"),
     });
   }
 
@@ -48,7 +50,7 @@ export function errorHandler(err, req, res, next) {
       message:
         process.env.NODE_ENV === "production"
           ? "Something went wrong"
-          : err.message,
+          : getUserFacingErrorMessage(err),
     });
   }
 
@@ -66,6 +68,6 @@ export function errorHandler(err, req, res, next) {
     message:
       process.env.NODE_ENV === "production"
         ? "Something went wrong"
-        : err.message,
+        : getUserFacingErrorMessage(err),
   });
 }

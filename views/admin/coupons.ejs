@@ -1,5 +1,5 @@
 <!-- Coupons Management Page -->
-<div class="max-w-7xl mx-auto">
+<div class="coupon-page w-full max-w-7xl mx-auto">
   <!-- Page Header -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
     <div>
@@ -7,11 +7,6 @@
       <p class="text-gray-500 text-sm mt-1 m-0">Create and manage discount coupons for your customers.</p>
     </div>
     <div class="flex gap-3 flex-wrap">
-      <button class="flex items-center gap-2 px-6 py-3 bg-gray-600 text-white border-none rounded-lg font-semibold text-sm cursor-pointer transition-all hover:bg-gray-700 hover:-translate-y-0.5 hover:shadow-lg" 
-              onclick="exportCoupons()">
-        <i class="bi bi-download"></i>
-        Export
-      </button>
       <button class="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white border-none rounded-lg font-semibold text-sm cursor-pointer transition-all hover:bg-blue-700 hover:-translate-y-0.5 hover:shadow-lg" 
               onclick="openAddCouponModal()">
         <i class="bi bi-plus-circle"></i>
@@ -21,7 +16,7 @@
   </div>
 
   <!-- Analytics Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-4 xl:gap-6 mb-8">
     <div class="stat-card bg-white p-6 rounded-xl border border-gray-200 flex items-center gap-5 transition-all hover:-translate-y-0.5 hover:shadow-lg border-l-4 border-l-blue-600">
       <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-blue-50 text-blue-600">
         <i class="bi bi-ticket-perforated"></i>
@@ -131,7 +126,7 @@
   <!-- Coupons Table -->
   <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
     <div class="overflow-x-auto">
-      <table class="w-full border-collapse">
+      <table class="coupon-table w-full border-collapse">
         <thead>
           <tr class="bg-gray-50 border-b-2 border-gray-200">
             <th class="px-4 py-4 text-left font-semibold text-xs text-gray-700 uppercase tracking-wider">Coupon Code</th>

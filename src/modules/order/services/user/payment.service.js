@@ -12,6 +12,10 @@ import { decrementVariantStock } from "../../../product/repo/variant.repo.js";
 import { couponUsageCreate } from "../../../coupon/repo/coupon.usage.repo.js";
 import { findCouponIncrementCount } from "../../../coupon/repo/coupon.repo.js";
 import { completeReferralReward } from "../../../referral/referral.service.js";
+import {
+  abortTransactionSafely,
+  getUserFacingErrorMessage,
+} from "../../../../shared/utils/errorMessages.js";
 
 // Payment service - handle Razorpay payment processing
 // Create Razorpay order
@@ -120,13 +124,13 @@ export const verifyRazorpayPaymentService = async ({
     };
   } catch (err) {
     console.log(err);
-    await session.abortTransaction();
+    await abortTransactionSafely(session);
     session.endSession();
 
     return {
       success: false,
       status: err.status || 500,
-      message: err.message || "Verification failed",
+      message: getUserFacingErrorMessage(err, "Verification failed"),
     };
   }
 };

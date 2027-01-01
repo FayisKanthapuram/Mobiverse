@@ -18,6 +18,10 @@ import { razorpayPaymentValidation } from "./wallet.validator.js";
 import crypto from "crypto";
 import { AppError } from "../../shared/utils/app.error.js";
 import { WalletMessages } from "../../shared/constants/messages/walletMessages.js";
+import {
+  abortTransactionSafely,
+  getUserFacingErrorMessage,
+} from "../../shared/utils/errorMessages.js";
 
 // Wallet service - wallet and ledger operations
 export const loadMyWalletService = async (userId, { page, type, limit }) => {
@@ -141,14 +145,14 @@ export const verifyPaymentService = async (data, userId) => {
       newBalance: wallet.balance,
     };
   } catch (error) {
-    await session.abortTransaction();
+    await abortTransactionSafely(session);
     session.endSession();
 
     console.log(error);
     return {
       status: HttpStatus.NOT_FOUND,
       success: false,
-      message: error.message,
+      message: getUserFacingErrorMessage(error, "Payment verification failed."),
     };
   }
 };

@@ -2,7 +2,7 @@ import { getDeliveredSalesReportService } from "./sales.report.service.js";
 import { generateSalesReportExcel } from "./utils/sales.report.excel.js";
 import { HttpStatus } from "../../shared/constants/statusCode.js";
 import { AppError } from "../../shared/utils/app.error.js";
-import puppeteer from "puppeteer";
+import { generateSalesReportPdf } from "./utils/sales.report.pdf.js";
 
 // Sales report controller - admin report endpoints
 // Render sales report page
@@ -49,7 +49,7 @@ export const loadSalesReportDownload = async (req, res) => {
   return generateSalesReportExcel(res, data.salesData);
 };
 
-// Render sales report PDF page
+// Download sales report PDF
 export const loadSalesReportPDF = async (req, res) => {
   const {
     reportType = "daily",
@@ -73,45 +73,12 @@ export const loadSalesReportPDF = async (req, res) => {
     limit: Number(limit),
   });
 
-  const browser = await puppeteer.launch({
-    headless: "new",
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  const pdfBuffer = await generateSalesReportPdf({
+    salesData: data.salesData,
+    reportType,
+    startDate,
+    endDate,
   });
-
-  const page = await browser.newPage();
-
-  const html = await new Promise((resolve, reject) => {
-    res.render(
-      "admin/sales-report-pdf",
-      {
-        layout: false,
-        salesData: data.salesData,
-        reportType,
-        startDate,
-        endDate,
-      },
-      (err, html) => {
-        if (err) reject(err);
-        else resolve(html);
-      }
-    );
-  });
-
-  await page.setContent(html, { waitUntil: "networkidle0" });
-
-  const pdfBuffer = await page.pdf({
-    format: "A4",
-    landscape: true, // Use landscape orientation
-    printBackground: true,
-    margin: {
-      top: "15mm",
-      bottom: "15mm",
-      left: "12mm",
-      right: "12mm",
-    },
-  });
-
-  await browser.close();
 
   res.set({
     "Content-Type": "application/pdf",

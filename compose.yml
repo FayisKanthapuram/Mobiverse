@@ -1,0 +1,13 @@
+services:
+  mobiverse:
+    image: ${DOCKERHUB_USERNAME}/mobiverse:${IMAGE_TAG:-latest}
+
+    container_name: mobiverse
+
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    env_file:
+      - .env

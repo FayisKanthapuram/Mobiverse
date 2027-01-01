@@ -7,15 +7,16 @@
   "scripts": {
     "start": "node src/main.js",
     "dev": "nodemon src/main.js",
+    "lint": "eslint .",
     "watch:css": "tailwindcss -i public/css/tailwind/input.css -o public/css/tailwind/style.css --watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@eslint/js": "^9.38.0",
+    "@eslint/js": "^10.0.1",
     "ejs-lint": "^2.0.1",
-    "eslint": "^9.38.0",
+    "eslint": "^10.17.0",
     "globals": "^16.4.0",
     "nodemon": "^3.1.10",
     "tailwindcss": "^3.4.13"
@@ -24,23 +25,23 @@
     "bcrypt": "^6.0.0",
     "chalk": "^5.6.2",
     "cloudinary": "^2.8.0",
-    "connect-mongo": "^5.1.0",
+    "connect-mongo": "^6.0.0",
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
-    "exceljs": "^4.4.0",
+    "exceljs": "^1.7.0",
     "express": "^5.1.0",
     "express-ejs-layouts": "^2.5.1",
     "express-rate-limit": "^8.2.1",
     "express-session": "^1.18.2",
     "joi": "^18.0.1",
-    "mongoose": "^8.19.2",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "nocache": "^4.0.0",
-    "nodemailer": "^7.0.10",
+    "nodemailer": "^11.4.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
-    "puppeteer": "^24.34.0",
+    "pdfmake": "^0.3.16",
     "razorpay": "^2.9.6"
   }
 }

@@ -37,6 +37,10 @@ import { createRazorpayOrderService } from "./payment.service.js";
 import { findTempOrderById } from "../../repo/temp.order.repo.js";
 import { getAppliedOffer } from "../../../product/helpers/user.product.helper.js";
 import { CheckoutMessages } from "../../../../shared/constants/messages/checkoutMessages.js";
+import {
+  abortTransactionSafely,
+  getUserFacingErrorMessage,
+} from "../../../../shared/utils/errorMessages.js";
 
 // User order service - handle user order placement and processing
 // Place order and process payment
@@ -219,12 +223,9 @@ export const placeOrderService = async (userId, body, appliedCoupon) => {
           tempOrderId: tempOrder._id,
         };
       } catch (error) {
-        await session.abortTransaction();
-        session.endSession();
-
         throw {
-          status: HttpStatus.BAD_REQUEST,
-          message: "razorpay payment failed",
+          status: HttpStatus.SERVICE_UNAVAILABLE,
+          message: error.message || "Payment provider unavailable",
         };
       }
     }
@@ -353,13 +354,13 @@ export const placeOrderService = async (userId, body, appliedCoupon) => {
       orderId: order.orderId,
     };
   } catch (error) {
-    await session.abortTransaction();
+    await abortTransactionSafely(session);
     session.endSession();
 
     return {
       status: error.status || HttpStatus.INTERNAL_SERVER_ERROR,
       success: false,
-      message: error.message || "Order failed",
+      message: getUserFacingErrorMessage(error, "Order failed"),
     };
   }
 };
@@ -395,12 +396,12 @@ export const retryPaymentService = async (tempOrderId) => {
       tempOrderId: tempOrder._id,
     };
   } catch (error) {
-    await session.abortTransaction();
+    await abortTransactionSafely(session);
     session.endSession();
     console.log(error);
     throw {
-      status: HttpStatus.BAD_REQUEST,
-      message: "razorpay payment failed",
+      status: HttpStatus.SERVICE_UNAVAILABLE,
+      message: getUserFacingErrorMessage(error, "Payment provider unavailable"),
     };
   }
 };

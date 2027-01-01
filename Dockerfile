@@ -1,20 +1,24 @@
-# 1. Small & fast Node image
-FROM node:20-alpine
 
-# 2. Inside-container working folder
+# Stage 1: Base image
+FROM node:22-alpine
+
+# Set working directory
 WORKDIR /app
 
-# 3. Copy dependency files first (for caching)
+# Copy package files
 COPY package*.json ./
 
-# 4. Install dependencies (CI best practice)
-RUN npm ci
+# Install production dependencies
+RUN npm ci --omit=dev
 
-# 5. Copy rest of the source code
+# Copy application source code
 COPY . .
 
-# 6. App port
+# Create non-root user
+USER node
+
+# Expose application port
 EXPOSE 3000
 
-# 7. Start app (NO nodemon in prod)
-CMD ["node", "app.js"]
+# Start the application
+CMD ["npm", "start"]

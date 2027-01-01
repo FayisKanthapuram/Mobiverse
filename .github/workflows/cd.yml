@@ -1,36 +1,49 @@
-name: CD Pipeline
+name: CD
 
 on:
   workflow_run:
-    workflows: ["CI Pipeline"]
+    workflows:
+      - CI
     types:
       - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    name: Deploy Mobiverse to EC2
+    runs-on: ubuntu-latest
+
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main'
+      }}
+
+    env:
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
 
     steps:
-      - name: Check Docker installation
-        run: docker --version
+      - name: Deploy application to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Create .env file on server
-        run: echo "${{ secrets.APP_ENV }}" > /home/ubuntu/.env
-
-      - name: Pull latest image
-        run: docker pull ${{ secrets.DOCKER_USERNAME }}/mobiverse:latest
-
-      - name: Remove old container
-        run: docker rm -f mobiverse-container || true
-
-      - name: Free up docker storage
-        run: docker image prune -f
-
-      - name: Run Docker container
         run: |
-          docker run -d \
-          --restart unless-stopped \
-          -p 3000:3000 \
-          --env-file /home/ubuntu/.env \
-          --name mobiverse-container \
-          ${{ secrets.DOCKER_USERNAME }}/mobiverse:latest
+          mkdir -p ~/.ssh
+
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+
+          ssh \
+            -i ~/.ssh/ec2_key \
+            -o StrictHostKeyChecking=accept-new \
+            "$EC2_USER@$EC2_HOST" \
+            "cd ~/mobiverse &&
+             IMAGE_TAG=$IMAGE_TAG docker compose pull &&
+             IMAGE_TAG=$IMAGE_TAG docker compose up -d --remove-orphans &&
+             docker compose ps"

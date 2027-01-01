@@ -31,6 +31,7 @@ export const loadCoupons = async (req, res) => {
   res.status(HttpStatus.OK).render("admin/coupons", {
     pageTitle: "Coupons",
     pageJs: "coupons",
+    pageCss: "coupons",
     analytics,
     coupons,
     searchQuery,
