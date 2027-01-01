@@ -181,13 +181,12 @@ const orderSchema = new mongoose.Schema(
 );
 
 // Auto-generate human-readable orderId
-orderSchema.pre("save", function (next) {
+orderSchema.pre("save", function () {
   if (!this.orderId) {
     const random = crypto.randomBytes(3).toString("hex").toUpperCase();
     const date = new Date().toISOString().split("T")[0].replace(/-/g, "");
     this.orderId = `ORD-${date}-${random}`;
   }
-  next();
 });
 
 // -------------------------------
